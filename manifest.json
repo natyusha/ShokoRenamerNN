@@ -13,6 +13,34 @@
   "icon_url": "https://raw.githubusercontent.com/natyusha/ShokoRenamerNN/master/ShokoRenamerNN/Assets/shoko-renamer-nn-icon.png",
   "releases": [
     {
+      "version": "1.2.6",
+      "tag": "v1.2.6",
+      "source_revision": "d6305de9bfd24811cda08506c4be33f17a0fb214",
+      "released_at": "2026-11-29T20:03:21Z",
+      "channel": "Stable",
+      "release_notes": "**Changes:**\r\n- Extracted part tags from CustomFileTagsRegex into a dedicated PartFileTagsRegex supporting bracketed tags and Plex split-file suffixes\r\n- Added ExtractPartTags in RenamerHelper to always preserve multi-part tags independently of PreserveCustomTags\r\n- Updated GenerateEpisodeNumber to resolve episode relations to only the regular episode number when part tags are present\r\n- Updated README.md to document partTags and split-episode behavior\r\n\r\n**Full Changelog**: https://github.com/natyusha/ShokoRenamerNN/compare/v1.2.5...v1.2.6",
+      "archives": [
+        {
+          "runtime": "linux-arm64",
+          "abstraction": "6.0.0",
+          "url": "https://github.com/natyusha/ShokoRenamerNN/releases/download/v1.2.6/ShokoRenamerNN-v1.2.6_linux-arm64.zip",
+          "checksum": "sha256:36d374fd9a01f921f5dc78980305bbc67a4097113493d733d6dfc8e4c2d0ebce"
+        },
+        {
+          "runtime": "linux-x64",
+          "abstraction": "6.0.0",
+          "url": "https://github.com/natyusha/ShokoRenamerNN/releases/download/v1.2.6/ShokoRenamerNN-v1.2.6_linux-x64.zip",
+          "checksum": "sha256:13512bc9a8070697e3636856a08542abfe79c3eca40be7ce62576adb4aca01ed"
+        },
+        {
+          "runtime": "win-x64",
+          "abstraction": "6.0.0",
+          "url": "https://github.com/natyusha/ShokoRenamerNN/releases/download/v1.2.6/ShokoRenamerNN-v1.2.6_win-x64.zip",
+          "checksum": "sha256:45947943c85b07afff7b7fd8846ea8a2cd4d8b9dd0a386b0f14d80c60e5160d9"
+        }
+      ]
+    },
+    {
       "version": "1.2.5",
       "tag": "v1.2.5",
       "source_revision": "5c2c84ef5d7077dee834d20e956d6f7b708df9bd",
