@@ -20,10 +20,14 @@ public static partial class RenamerHelper
     /// <summary>Regex matching specific file tags to preserve and append to the final filename.</summary>
     [GeneratedRegex(
         @"\[(?:(?:pt)?cen(?:sored)?|unc(?:en(?:sored)?)?|(?:un)?cut|director's cut|original|rebroadcast|recap|(?:[a-z]{2,3} )?documentary|\+?fvo|silent|native [a-z]{2,3}|"
-            + @"raw|(?:pt)?hardsubs(?: [a-z]{2,3})?|vertical|uhd|lq|watermark|cropped|logo|test|variation(?: [1-9])?|(?:v(?:ersion)? ?|(?:movie )?part ?)\d{1,2})\]",
+            + @"raw|(?:pt)?hardsubs(?: [a-z]{2,3})?|vertical|uhd|lq|watermark|cropped|logo|test|variation(?: [1-9])?|v(?:ersion)? ?\d{1,2})\]",
         RegexOptions.IgnoreCase
     )]
     private static partial Regex CustomFileTagsRegex();
+
+    /// <summary>Regex matching bracketed part tags or Plex split-episode suffixes to preserve and trigger relation-only numbering.</summary>
+    [GeneratedRegex(@"\[(?:(?:movie )?part|cd|disc|disk|dvd|pt) ?\d{1,2}\]|(?: - |-)(?:cd|disc|disk|dvd|part|pt)\d{1,2}(?=\.[^.]+$)", RegexOptions.IgnoreCase)]
+    private static partial Regex PartFileTagsRegex();
 
     /// <summary>Regex for isolating and shifting common prefixes in folder names.</summary>
     [GeneratedRegex(@"^(Gekijou Henshuuban |Gekijou Soushuuhen |Gekijou Remix Ban |Gekijou Tanpen |Gekijouban 3D |Gekijouban |Eiga |OVA )(.+)$", RegexOptions.IgnoreCase)]
@@ -181,12 +185,19 @@ public static partial class RenamerHelper
         return matches.Count == 0 ? "" : " " + string.Join(" ", matches.Select(match => match.Value));
     }
 
+    /// <summary>Extracts multi-part tags or Plex split-episode suffixes from the original filename.</summary>
+    /// <param name="originalFileName">The original filename.</param>
+    /// <returns>A formatted string of part tags with leading delimiters, or an empty string.</returns>
+    public static string ExtractPartTags(string originalFileName) =>
+        PartFileTagsRegex().Matches(originalFileName) is { Count: > 0 } matches ? string.Concat(matches.Select(match => match.Value.StartsWith('[') ? " " + match.Value : match.Value)) : "";
+
     /// <summary>Generates a formatted episode number string, applying padding and handling special relations.</summary>
     /// <param name="episodes">All episodes linked to the file.</param>
     /// <param name="series">The primary series metadata.</param>
     /// <param name="config">The active renamer configuration.</param>
+    /// <param name="hasPartTags">Whether multi-part tags were detected on the file, resolving relations to the regular episode number only.</param>
     /// <returns>A formatted episode number string.</returns>
-    public static string GenerateEpisodeNumber(IReadOnlyList<IShokoEpisode> episodes, IShokoSeries series, RenamerConfig config)
+    public static string GenerateEpisodeNumber(IReadOnlyList<IShokoEpisode> episodes, IShokoSeries series, RenamerConfig config, bool hasPartTags = false)
     {
         if (episodes.Count == 0)
             return "";
@@ -210,9 +221,11 @@ public static partial class RenamerHelper
 
         string episodeNumber =
             ranges.Count > 1 && sortedEpisodes[0].Type == EpisodeType.Episode
-                ? ranges.Count == 2 && sortedEpisodes[^1].Type == EpisodeType.Other
-                    ? $"{ranges[1]} (E{ranges[0]})"
-                    : $"{ranges[0]} ({string.Join(", ", ranges.Skip(1))})"
+                ? hasPartTags
+                    ? ranges[0]
+                    : ranges.Count == 2 && sortedEpisodes[^1].Type == EpisodeType.Other
+                        ? $"{ranges[1]} (E{ranges[0]})"
+                        : $"{ranges[0]} ({string.Join(", ", ranges.Skip(1))})"
                 : string.Join(" ", ranges);
 
         if (config.RenameAmbiguousEpisodes)
@@ -220,7 +233,7 @@ public static partial class RenamerHelper
             string episodeName = primaryEpisode.Titles.FirstOrDefault(titleEntry => titleEntry.LanguageCode.Equals("en", StringComparison.OrdinalIgnoreCase))?.Value ?? "";
             if (primaryEpisode.EpisodeNumber == 1 && sortedEpisodes.Count == 1 && s_singleEntryTitles.Contains(episodeName))
                 episodeNumber = $"({episodeName})";
-            if (primaryEpisode.Type == EpisodeType.Episode && sortedEpisodes.Count > 1 && episodeName.Contains("Part 1 of", StringComparison.OrdinalIgnoreCase))
+            if (!hasPartTags && primaryEpisode.Type == EpisodeType.Episode && sortedEpisodes.Count > 1 && episodeName.Contains("Part 1 of", StringComparison.OrdinalIgnoreCase))
                 episodeNumber = $"{sortedEpisodes[0].EpisodeNumber - 1:D2} (E{sortedEpisodes[1].EpisodeNumber})";
         }
 

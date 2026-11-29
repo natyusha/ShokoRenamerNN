@@ -39,7 +39,7 @@ Installation can be completed via Shoko's WebUI (Recommended) or Manually. Both 
 
 Files will be organized and named as follows:
 
-`{destination}/{folderName}/{title} - {epNumber}{fileTags}.{extension}`
+`{destination}/{folderName}/{title} - {epNumber}{fileTags}{partTags}.{extension}`
 
 - `destination`: Automatically routed to the configured `Main Folder Name` or `18 Restricted Folder Name`
   - The names should exactly match a managed folder in Shoko
@@ -52,10 +52,13 @@ Files will be organized and named as follows:
   - Single-entry titles will replace the episode number: `(Complete Movie)`
 - `fileTags`: Optional preserved release tags from the source file
   - Release tags include things like: `[uncen]` or `[raw]`
+- `partTags`: Optional preserved multi-part tags (`[part 1]`, `[movie part 1]`, `[cd1]`, etc.)
+  - Plex split-episode suffixes are also supported (`-pt1`, `-cd1`, `-disc1`, `-disk1`, `-dvd1`, `-part1`, with or without spaces around `-`)
+  - Adding a part tag simplifies episode relations to only the regular episode number (e.g. `O01 (E01)-pt1` → `01-pt1`) so split files share a base filename
 - `extension`: The file extension
 
 > [!NOTE]
-> Appending common prefixes, using single-entry titles, and preserving release tags can all be disabled in the settings if desired.
+> Appending common prefixes, using single-entry titles, and preserving release tags can all be disabled in the settings if desired. Multi-part tags and Plex split suffixes are always preserved when present on a file.
 
 ### Sidecar & Asset Relocation
 

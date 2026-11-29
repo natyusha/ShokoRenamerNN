@@ -5,7 +5,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Shoko.Abstractions" Version="6.0.0-alpha.141" ExcludeAssets="runtime" />
+    <PackageReference Include="Shoko.Abstractions" Version="6.0.0" ExcludeAssets="runtime" />
   </ItemGroup>
 
   <!-- Embed the plugin images for Shoko's WebUI -->

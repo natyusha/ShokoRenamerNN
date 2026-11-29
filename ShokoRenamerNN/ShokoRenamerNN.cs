@@ -70,7 +70,8 @@ public class ShokoRenamer(IVideoService videoService, IFileSystem fileSystem, IL
             var episodes = context.Episodes.Where(episode => episode.AnidbEpisode.AnidbAnimeID == primarySeries.AnidbAnimeID).ToList();
 
             string title = primarySeries.PreferredTitle?.Value ?? primarySeries.DefaultTitle.Value;
-            string episodeNumber = RenamerHelper.GenerateEpisodeNumber(episodes, primarySeries, context.Configuration);
+            string partTags = RenamerHelper.ExtractPartTags(context.File.FileName);
+            string episodeNumber = RenamerHelper.GenerateEpisodeNumber(episodes, primarySeries, context.Configuration, !string.IsNullOrEmpty(partTags));
 
             // Manual Overrides
             var (seriesOverrides, episodeOverrides) = RenamerHelper.GetOverrides(context.Configuration.Script);
@@ -107,7 +108,7 @@ public class ShokoRenamer(IVideoService videoService, IFileSystem fileSystem, IL
             if (context.RenameEnabled)
             {
                 string extension = Path.GetExtension(context.File.FileName);
-                result.FileName = $"{title} - {episodeNumber}{fileTags}{extension}";
+                result.FileName = $"{title} - {episodeNumber}{fileTags}{partTags}{extension}";
             }
 
             if (context.MoveEnabled || context.RenameEnabled)
