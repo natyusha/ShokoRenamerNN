@@ -14,7 +14,7 @@
 
     <PluginId>8b3d64c1-6b45-4b8a-9e7f-1d2a3b4c5d6e</PluginId>
     <Title>Shoko Renamer NN</Title>
-    <Version>1.2.6</Version>
+    <Version>1.2.7</Version>
     <Description>A custom renamer plugin for Shoko Server which uses a strict AniDB only naming scheme within a flat folder structure.</Description>
 
     <ReleaseChannel Condition="'$(RELEASE_CHANNEL)' != ''">$(RELEASE_CHANNEL)</ReleaseChannel>
