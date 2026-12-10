@@ -114,8 +114,8 @@ public static partial class RenamerHelper
 
                 var ids = parts[0]
                     .Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-                    .Select(segment => int.TryParse(segment, out int parsedId) ? parsedId : 0)
-                    .Where(anidbId => anidbId > 0)
+                    .Select(static segment => int.TryParse(segment, out int parsedId) ? parsedId : 0)
+                    .Where(static anidbId => anidbId > 0)
                     .ToList();
                 if (ids.Count == 0)
                     continue;
@@ -164,7 +164,7 @@ public static partial class RenamerHelper
         }
 
         if (config.ReplaceInvalidCharacters)
-            cleaned = string.Create(cleaned.Length, cleaned, (chars, state) =>
+            cleaned = string.Create(cleaned.Length, cleaned, static (chars, state) =>
             {
                 for (int index = 0; index < state.Length; index++)
                     chars[index] = s_replacementCharMap.TryGetValue(state[index], out char mappedChar) ? mappedChar : state[index];
@@ -182,14 +182,14 @@ public static partial class RenamerHelper
         if (!config.PreserveCustomTags)
             return "";
         var matches = CustomFileTagsRegex().Matches(originalFileName);
-        return matches.Count == 0 ? "" : " " + string.Join(" ", matches.Select(match => match.Value));
+        return matches.Count == 0 ? "" : " " + string.Join(" ", matches.Select(static match => match.Value));
     }
 
     /// <summary>Extracts multi-part tags or Plex split-episode suffixes from the original filename.</summary>
     /// <param name="originalFileName">The original filename.</param>
     /// <returns>A formatted string of part tags with leading delimiters, or an empty string.</returns>
     public static string ExtractPartTags(string originalFileName) =>
-        PartFileTagsRegex().Matches(originalFileName) is { Count: > 0 } matches ? string.Concat(matches.Select(match => match.Value.StartsWith('[') ? " " + match.Value : match.Value)) : "";
+        PartFileTagsRegex().Matches(originalFileName) is { Count: > 0 } matches ? string.Concat(matches.Select(static match => match.Value.StartsWith('[') ? " " + match.Value : match.Value)) : "";
 
     /// <summary>Generates a formatted episode number string, applying padding and handling special relations.</summary>
     /// <param name="episodes">All episodes linked to the file.</param>
@@ -491,7 +491,7 @@ public static partial class RenamerHelper
             }
 
             // Safely clean up the source directory structure (bottom-up), leaving behind any skipped files
-            foreach (var subDirectory in fileSystem.GetDirectoryPaths(sourceDirectory, s_recursiveListingOptions).OrderByDescending(directory => directory.Length))
+            foreach (var subDirectory in fileSystem.GetDirectoryPaths(sourceDirectory, s_recursiveListingOptions).OrderByDescending(static directory => directory.Length))
                 try
                 {
                     if (fileSystem.IsDirectoryEmpty(subDirectory))
