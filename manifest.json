@@ -3,14 +3,17 @@
   "id": "8b3d64c1-6b45-4b8a-9e7f-1d2a3b4c5d6e",
   "name": "Shoko Renamer NN",
   "overview": "A custom renamer plugin for Shoko Server which uses a strict AniDB only naming scheme within a flat folder structure.",
+  "namespace": "shoko-renamer-nn",
   "authors": "natyusha",
   "repository_url": "https://github.com/natyusha/ShokoRenamerNN",
+  "issues_url": "https://github.com/natyusha/ShokoRenamerNN/issues",
+  "thumbnail_url": "https://raw.githubusercontent.com/natyusha/ShokoRenamerNN/master/ShokoRenamerNN/Assets/shoko-renamer-nn-logo.png",
+  "icon_url": "https://raw.githubusercontent.com/natyusha/ShokoRenamerNN/master/ShokoRenamerNN/Assets/shoko-renamer-nn-icon.png",
   "tags": [
     "relocation-provider",
     "strict"
   ],
-  "thumbnail_url": "https://raw.githubusercontent.com/natyusha/ShokoRenamerNN/master/ShokoRenamerNN/Assets/shoko-renamer-nn-logo.png",
-  "icon_url": "https://raw.githubusercontent.com/natyusha/ShokoRenamerNN/master/ShokoRenamerNN/Assets/shoko-renamer-nn-icon.png",
+  "is_meta": false,
   "releases": [
     {
       "version": "1.2.6",
