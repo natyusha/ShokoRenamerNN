@@ -4,6 +4,7 @@ root = true
 insert_final_newline = true
 max_line_length = 210
 indent_style = space
+end_of_line = lf
 charset = utf-8
 
 [*.{js,css,cshtml,csproj}]
@@ -78,6 +79,3 @@ dotnet_diagnostic.IDE0058.severity = none # Remove unnecessary expression value
 dotnet_diagnostic.IDE0061.severity = none # Use expression body for local functions
 dotnet_diagnostic.IDE0072.severity = none # Add missing cases to switch expression
 dotnet_diagnostic.IDE0160.severity = none # Use block-scoped namespace
-
-## DASHBOARD RULES ##
-# Prettier for all dashboard files with additional Concentric sorting for CSS files
