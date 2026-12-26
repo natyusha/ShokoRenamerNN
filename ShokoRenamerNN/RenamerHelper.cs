@@ -84,13 +84,13 @@ public static partial class RenamerHelper
 
     private static string? s_lastScript;
     private static Dictionary<int, string> s_seriesOverrides = [];
-    private static Dictionary<int, (string? Title, string EpisodeNumber)> s_episodeOverrides = [];
+    private static Dictionary<int, (string? Title, string EpisodeNumber)> s_fileOverrides = [];
     private static readonly Lock s_overrideLock = new();
 
-    /// <summary>Parses the CSV script into series and episode overrides, utilizing a lock and string-hash cache to prevent redundant processing.</summary>
+    /// <summary>Parses the CSV script into series and file overrides, utilizing a lock and string-hash cache to prevent redundant processing.</summary>
     /// <param name="script">The raw CSV script string.</param>
-    /// <returns>A tuple containing series and episode override dictionaries.</returns>
-    public static (Dictionary<int, string> Series, Dictionary<int, (string? Title, string EpisodeNumber)> Episodes) GetOverrides(string? script)
+    /// <returns>A tuple containing series and file override dictionaries.</returns>
+    public static (Dictionary<int, string> Series, Dictionary<int, (string? Title, string EpisodeNumber)> Files) GetOverrides(string? script)
     {
         if (string.IsNullOrWhiteSpace(script))
             return ([], []);
@@ -98,10 +98,10 @@ public static partial class RenamerHelper
         lock (s_overrideLock)
         {
             if (s_lastScript == script)
-                return (s_seriesOverrides, s_episodeOverrides);
+                return (s_seriesOverrides, s_fileOverrides);
 
             var newSeries = new Dictionary<int, string>();
-            var newEpisodes = new Dictionary<int, (string? Title, string EpisodeNumber)>();
+            var newFiles = new Dictionary<int, (string? Title, string EpisodeNumber)>();
 
             foreach (var line in script.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
             {
@@ -125,17 +125,17 @@ public static partial class RenamerHelper
                         newSeries[anidbId] = parts[1];
                 else
                 {
-                    string? episodeTitle = string.IsNullOrWhiteSpace(parts[1]) ? null : parts[1];
+                    string? fileTitle = string.IsNullOrWhiteSpace(parts[1]) ? null : parts[1];
                     foreach (var anidbId in ids)
-                        newEpisodes[anidbId] = (episodeTitle, parts[2]);
+                        newFiles[anidbId] = (fileTitle, parts[2]);
                 }
             }
 
             s_seriesOverrides = newSeries;
-            s_episodeOverrides = newEpisodes;
+            s_fileOverrides = newFiles;
             s_lastScript = script;
 
-            return (newSeries, newEpisodes);
+            return (newSeries, newFiles);
         }
     }
 

@@ -74,16 +74,22 @@ public class ShokoRenamer(IVideoService videoService, IFileSystem fileSystem, IL
             string episodeNumber = RenamerHelper.GenerateEpisodeNumber(episodes, primarySeries, context.Configuration, !string.IsNullOrEmpty(partTags));
 
             // Manual Overrides
-            var (seriesOverrides, episodeOverrides) = RenamerHelper.GetOverrides(context.Configuration.Script);
+            var (seriesOverrides, fileOverrides) = RenamerHelper.GetOverrides(context.Configuration.Script);
 
             if (seriesOverrides.TryGetValue(primarySeries.AnidbAnimeID, out string? overrideTitle))
                 title = overrideTitle;
 
-            if (episodes.FirstOrDefault()?.AnidbEpisode?.AnidbID is int episodeId && episodeOverrides.TryGetValue(episodeId, out var episodeOverride))
+            if (
+                context.File.Video.ReleaseInfo is { ID: { } releaseId } releaseInfo
+                && releaseInfo.ProviderName.Equals("AniDB", StringComparison.OrdinalIgnoreCase)
+                && int.TryParse(releaseId, out int fileId)
+                && fileOverrides.TryGetValue(fileId, out var fileOverride)
+            )
             {
-                if (!string.IsNullOrWhiteSpace(episodeOverride.Title))
-                    title = episodeOverride.Title;
-                episodeNumber = episodeOverride.EpisodeNumber;
+                if (!string.IsNullOrWhiteSpace(fileOverride.Title))
+                    title = fileOverride.Title;
+                if (!string.IsNullOrWhiteSpace(fileOverride.EpisodeNumber))
+                    episodeNumber = fileOverride.EpisodeNumber;
             }
 
             title = RenamerHelper.CleanTitle(title, context.Configuration);

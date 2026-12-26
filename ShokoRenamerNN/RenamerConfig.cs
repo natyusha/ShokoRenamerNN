@@ -48,12 +48,16 @@ public class RenamerConfig : IRelocationProviderConfiguration, IConfigurationWit
     [DefaultValue(true)]
     public bool ApplyStylisticReplacements { get; set; } = true;
 
-    /// <summary>CSV mappings for series and episode overrides.</summary>
-    [Display(Name = "Overrides Script", Description = "CSV mappings for series and episode overrides.")]
+    /// <summary>CSV mappings for series and file overrides.</summary>
+    [Display(Name = "Overrides Script", Description = "CSV mappings for series and file overrides.")]
     [CodeEditor(CodeEditorLanguage.Yaml)]
     [Visibility(Size = DisplayElementSize.Full)]
     public string Script { get; set; } =
-        "### Shoko Renamer NN Overrides ###\n\n" + "# AniDB IDs (Series or Episode) semicolon delimited, Title, Episode Number (Only if Episode)\n" + "2840;2841,Akahori Gedou Hour Rabuge\n";
+        "### Shoko Renamer NN Overrides ###\n\n"
+        + "# AniDB IDs (Series) semicolon delimited, Title\n"
+        + "2840;2841,Akahori Gedou Hour Rabuge\n\n"
+        + "# AniDB IDs (File) semicolon delimited, Title, Episode Number\n"
+        + "2451619,Toriko (2011),099\n";
 
     #endregion
 
