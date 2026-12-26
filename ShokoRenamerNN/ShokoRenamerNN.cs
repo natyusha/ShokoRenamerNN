@@ -80,9 +80,10 @@ public class ShokoRenamer(IVideoService videoService, IFileSystem fileSystem, IL
                 title = overrideTitle;
 
             if (
-                context.File.Video.ReleaseInfo is { ID: { } releaseId } releaseInfo
+                context.File.Video.ReleaseInfo is { ReleaseURI: { } releaseUri } releaseInfo
                 && releaseInfo.ProviderName.Equals("AniDB", StringComparison.OrdinalIgnoreCase)
-                && int.TryParse(releaseId, out int fileId)
+                && releaseUri.LastIndexOf('/') is int slashIndex and >= 0
+                && int.TryParse(releaseUri.AsSpan(slashIndex + 1), out int fileId)
                 && fileOverrides.TryGetValue(fileId, out var fileOverride)
             )
             {
