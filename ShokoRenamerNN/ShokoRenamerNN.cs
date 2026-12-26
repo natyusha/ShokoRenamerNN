@@ -94,7 +94,7 @@ public class ShokoRenamer(IVideoService videoService, IFileSystem fileSystem, IL
 
             if (context.MoveEnabled)
             {
-                // Ensure anime tagged as "18 restricted" are segregated into the configued '18 Restricted Folder Name' destination
+                // Ensure anime tagged as "18 restricted" are segregated into the configured '18 Restricted Folder Name' destination
                 string destinationName = primarySeries.Restricted ? context.Configuration.RestrictedDestination : context.Configuration.MainDestination;
                 var destinationFolder = (
                     context.AvailableFolders.FirstOrDefault(folder => folder.DropFolderType.HasFlag(DropFolderType.Destination) && folder.Name.Equals(destinationName, StringComparison.OrdinalIgnoreCase))

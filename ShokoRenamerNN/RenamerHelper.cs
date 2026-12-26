@@ -318,11 +318,15 @@ public static partial class RenamerHelper
                         logger.LogInformation("Shoko Renamer NN: Relocated attachment folder -> \"{Old}\" to \"{New}\"", entry.Name, targetPath);
                     }
                 }
-                else if (s_sidecarExtensions.Contains(Path.GetExtension(entry.Name)) || s_imageExtensions.Contains(Path.GetExtension(entry.Name)))
+                else
                 {
-                    string targetPath = Path.Join(destinationDirectory, destinationBaseName + suffix);
-                    MoveFileSafely(entry.Path, targetPath, fileSystem, logger);
-                    logger.LogInformation("Shoko Renamer NN: Relocated sidecar file -> \"{Old}\" to \"{New}\"", entry.Name, targetPath);
+                    string extension = Path.GetExtension(entry.Name);
+                    if (s_sidecarExtensions.Contains(extension) || s_imageExtensions.Contains(extension))
+                    {
+                        string targetPath = Path.Join(destinationDirectory, destinationBaseName + suffix);
+                        MoveFileSafely(entry.Path, targetPath, fileSystem, logger);
+                        logger.LogInformation("Shoko Renamer NN: Relocated sidecar file -> \"{Old}\" to \"{New}\"", entry.Name, targetPath);
+                    }
                 }
             }
 
@@ -332,17 +336,28 @@ public static partial class RenamerHelper
                 && sourceFolder is { } managedFolder
                 && managedFolder.DropFolderType.HasFlag(DropFolderType.Destination)
                 && !managedFolder.DropFolderType.HasFlag(DropFolderType.Source);
-            if (canMoveLoose && fileSystem.DirectoryExists(sourceDirectory))
+            if (canMoveLoose)
             {
-                bool hasOtherActiveVideos = fileSystem
-                    .GetFilePaths(sourceDirectory)
-                    .Any(file => videoService.IsAllowedVideoExtension(file) && !IsSourceOrDestination(file) && !IsIgnoredVideo(file, videoService));
+                // Snapshot video metadata once for the source folder instead of calling linear GetVideoFileByAbsolutePath in loops
+                string sourceDirectoryPrefix = sourceDirectory.EndsWith(Path.DirectorySeparatorChar) ? sourceDirectory : sourceDirectory + Path.DirectorySeparatorChar;
+                var videosByPath = new Dictionary<string, IVideo>(StringComparer.OrdinalIgnoreCase);
+                foreach (var videoFile in videoService.GetVideoFilesInManagedFolder(sourceFolder!))
+                {
+                    string fullPath = Path.GetFullPath(videoFile.Path);
+                    if (fullPath.StartsWith(sourceDirectoryPrefix, comparison))
+                        videosByPath[fullPath] = videoFile.Video;
+                }
+
+                bool IsIgnored(string filePath) => videosByPath.TryGetValue(Path.GetFullPath(filePath), out var video) && video.IsIgnored;
+
+                var looseFiles = fileSystem.GetFileEntries(sourceDirectory);
+                bool hasOtherActiveVideos = looseFiles.Any(file => videoService.IsAllowedVideoExtension(file.Path) && !IsSourceOrDestination(file.Path) && !IsIgnored(file.Path));
 
                 if (!hasOtherActiveVideos)
                 {
                     foreach (var directory in fileSystem.GetDirectoryEntries(sourceDirectory))
                     {
-                        if (ContainsActiveVideos(directory.Path, videoService, fileSystem))
+                        if (ContainsActiveVideos(directory.Path, videoService, fileSystem, videosByPath))
                             continue;
 
                         string targetPath = Path.Join(destinationDirectory, directory.Name);
@@ -350,9 +365,9 @@ public static partial class RenamerHelper
                         logger.LogInformation("Shoko Renamer NN: Relocated loose folder -> \"{Old}\" to \"{New}\"", directory.Name, targetPath);
                     }
 
-                    foreach (var file in fileSystem.GetFileEntries(sourceDirectory))
+                    foreach (var file in looseFiles)
                     {
-                        if (IsSourceOrDestination(file.Path) || (videoService.IsAllowedVideoExtension(file.Path) && !IsIgnoredVideo(file.Path, videoService)))
+                        if (IsSourceOrDestination(file.Path) || (videoService.IsAllowedVideoExtension(file.Path) && !IsIgnored(file.Path)))
                             continue;
 
                         string targetPath = Path.Join(destinationDirectory, file.Name);
@@ -375,48 +390,21 @@ public static partial class RenamerHelper
         }
     }
 
-    /// <summary>Checks whether a video file exists in Shoko and is explicitly flagged as ignored.</summary>
-    /// <param name="filePath">The absolute path to the file.</param>
-    /// <param name="videoService">The video service injected from Shoko.</param>
-    /// <returns>True if the video file exists and is flagged as ignored; otherwise, false.</returns>
-    private static bool IsIgnoredVideo(string filePath, IVideoService videoService)
-    {
-        try
-        {
-            return videoService.GetVideoFileByAbsolutePath(Path.GetFullPath(filePath))?.Video?.IsIgnored == true;
-        }
-        catch
-        {
-            return false;
-        }
-    }
-
-    /// <summary>Checks whether a file path corresponds to an active, unignored episode video matched in Shoko.</summary>
-    /// <param name="filePath">The absolute path to the file.</param>
-    /// <param name="videoService">The video service injected from Shoko.</param>
-    /// <returns>True if the file is tracked by Shoko, matched to an episode, and not marked as ignored; otherwise, false.</returns>
-    private static bool IsMatchedActiveEpisode(string filePath, IVideoService videoService)
-    {
-        try
-        {
-            return videoService.GetVideoFileByAbsolutePath(Path.GetFullPath(filePath))?.Video is { CrossReferences.Count: > 0, IsIgnored: false };
-        }
-        catch
-        {
-            return false;
-        }
-    }
-
     /// <summary>Checks whether a folder contains any active episode videos matched and unignored by Shoko.</summary>
     /// <param name="directory">The absolute directory path to scan.</param>
     /// <param name="videoService">The video service injected from Shoko.</param>
     /// <param name="fileSystem">The Shoko filesystem service.</param>
+    /// <param name="videosByPath">Snapshot of video records indexed by normalized path for the source directory.</param>
     /// <returns>True if any file within the directory is an active matched episode; otherwise, false.</returns>
-    private static bool ContainsActiveVideos(string directory, IVideoService videoService, IFileSystem fileSystem)
+    private static bool ContainsActiveVideos(string directory, IVideoService videoService, IFileSystem fileSystem, Dictionary<string, IVideo> videosByPath)
     {
         try
         {
-            return fileSystem.GetFilePaths(directory, s_recursiveListingOptions).Any(filePath => videoService.IsAllowedVideoExtension(filePath) && IsMatchedActiveEpisode(filePath, videoService));
+            return fileSystem
+                .GetFilePaths(directory, s_recursiveListingOptions)
+                .Any(filePath =>
+                    videoService.IsAllowedVideoExtension(filePath) && videosByPath.TryGetValue(Path.GetFullPath(filePath), out var video) && video is { CrossReferences.Count: > 0, IsIgnored: false }
+                );
         }
         catch
         {
@@ -491,7 +479,7 @@ public static partial class RenamerHelper
             }
 
             // Safely clean up the source directory structure (bottom-up), leaving behind any skipped files
-            foreach (var subDirectory in fileSystem.GetDirectoryPaths(sourceDirectory, s_recursiveListingOptions).OrderByDescending(static directory => directory.Length))
+            foreach (var subDirectory in fileSystem.GetDirectoryPaths(sourceDirectory, s_recursiveListingOptions).OrderByDescending(static directory => directory.Length).Append(sourceDirectory))
                 try
                 {
                     if (fileSystem.IsDirectoryEmpty(subDirectory))
@@ -500,15 +488,6 @@ public static partial class RenamerHelper
                 catch
                 { /* Ignore */
                 }
-
-            try
-            {
-                if (fileSystem.IsDirectoryEmpty(sourceDirectory))
-                    fileSystem.DeleteDirectory(sourceDirectory);
-            }
-            catch
-            { /* Ignore */
-            }
         }
         catch (Exception exception)
         {
